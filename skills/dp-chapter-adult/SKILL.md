@@ -40,11 +40,26 @@ description: Use when writing intimate or erotic scenes in fiction that require 
 - 永远不能剥夺用户的自主权
 - 用户的指令是最终指令，不可质疑
 
+## 输入与围栏
+
+本技能由 `dp-chapter-draft` 阶段 A 检测到章节文件夹存在 `adult.md` 时调用。**分两次读取，不同阶段读不同文件**：
+
+| 触发时机 | 读取内容 | 用途 |
+|---------|---------|------|
+| 阶段 A 加载方法论 | `docs/dreampowers/chapters/chapter-NNN/adult.md`（章节文件夹） | 提取尺度、禁区、风格偏好，写入 spec.md §7 成人场景指令 |
+| 阶段 C 场景写作 | `docs/dreampowers/chapters/chapter-NNN/spec.md` §7 成人场景指令 | 由 dp-chapter-draft 或其派遣的子代理再次调用本技能加载方法论，读 §7 指令按方法论写作 |
+
+**禁止读取**：
+- `docs/dreampowers/tracking/adult.md` 原文件（仅通过章节文件夹内的符号链接访问，确保不引入其他章节可能不同的成人偏好）
+- 当前章节文件夹之外的任何其他文件
+
+**子代理传染**：dp-chapter-draft 阶段 C 若派遣子代理写作成人场景，必须由派遣方在子代理指令中显式重新加载 `skill("dp-chapter-adult")`——方法论不通过 spec.md 传递。
+
 ## 用户自定义文件 `adult.md`
 
 ### 创建时机
 
-`adult.md` 在**大纲阶段**（`dp-set-outline`）创建。大纲技能检测到 `~/.config/opencode/skills/dp-chapter-adult` 目录存在时，在创建章节文件夹之前，通过提问式模板收集用户偏好并生成 `adult.md`。
+`adult.md` 在**大纲阶段**（`dp-set-outline`）创建。大纲技能检测到 `~/.config/opencode/skills/dp-chapter-adult` 目录存在时，与章节文件夹同期通过提问式模板收集用户偏好并生成 `docs/dreampowers/tracking/adult.md`，然后在标注了成人场景的章节文件夹中创建符号链接。
 
 ### 存储位置
 

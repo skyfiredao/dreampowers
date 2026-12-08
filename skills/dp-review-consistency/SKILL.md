@@ -109,6 +109,18 @@ description: Use when verifying narrative consistency across chapters, revising 
 - 需要在本章推进的伏笔是否被遗漏
 - 长期未触及的伏笔线索是否超出其层级的预期回收范围
 
+**延迟悬念记录**：本维度检查过程中，若发现某条伏笔的 `tier`（预期回收章节范围）已明确超过全书总章数，或用户在冲突分析时主动标记为"留给续作"，将该伏笔元数据的 `status` 改为 `deferred`，同时在 `docs/dreampowers/tracking/deferred-threads.md` 追加一条记录（首次写入时先创建文件）：
+
+```markdown
+## thread-NNN-<name>
+- **决策日期**：YYYY-MM-DD
+- **原 tier**：第 X-Y 章
+- **延迟理由**：（简述为何不在本作回收）
+- **续作衔接建议**：（简述如何在续作中承接）
+```
+
+`docs/dreampowers/tracking/deferred-threads.md` 由本技能维护，供 `dp-review-final-report` 在全书终检时核对"保留悬念是否为续作服务"。
+
 ### 八、概念隔离一致性
 
 对照 spec.md 检查正文是否超出 spec 定义的范围：
@@ -121,7 +133,7 @@ description: Use when verifying narrative consistency across chapters, revising 
 
 **仅在章节文件夹存在 `adult.md` 时执行。** 有 `adult.md` = 本章含成人场景。
 
-对照章节文件夹的 `adult.md`（可能是符号链接到 `docs/dreampowers/tracking/adult.md` 或章节级独立文件）逐项检查：
+对照章节文件夹的 `adult.md`（可能是符号链接到 `docs/dreampowers/tracking/adult.md` 或章节级独立文件）逐项检查。**若章节文件夹中的 `adult.md` 是独立文件（非符号链接），以此文件为准，覆盖全局偏好**：
 
 - **分级一致性**：场景描写是否符合 `adult.md` 中用户选择的分级（软性/硬核）？如果用户确认了分级切换，切换是否合理？
 - **感官偏好**：重点描写的感官通道是否与 `adult.md` 中的偏好一致？弱化/省略的通道是否确实被弱化？
@@ -204,6 +216,10 @@ CC = status=active 的伏笔数 - status=resolved 的伏笔数
 | 伏笔场记 | `docs/dreampowers/tracking/thread-*.md`（全部伏笔文件，用于维度七伏笔完整性检查及 Claremont 系数计算） |
 
 > **注意**：写作阶段只读 spec.md。一致性检查读 draft.md + spec.md + 前序已发布章节。读者审阅（dp-review-reader）只读 `draft.md`，不读 spec.md。
+
+**围栏例外声明**：本技能是跨章节一致性审计，**明确豁免章节文件夹围栏**（`dp-using-dreampowers` 定义的核心不变量）。允许且必须读取 `release/`（全部前序章节）、`timeline/`（全部摘要）、`tracking/`（全部伏笔文件）的全局内容。
+
+**豁免不向子代理传递**：本技能派遣子 agent 检查具体维度时，必须在子代理指令中明确列出该子任务允许读取的具体文件路径。子代理不自动继承本技能的全局访问权限。
 
 ### 产出
 

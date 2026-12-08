@@ -11,6 +11,8 @@ description: Use when generating a plain-text chapter summary (≤150 Chinese ch
 
 本技能是**刚性技能**。严格遵循，不得变通。
 
+**编号稳定性契约**：本文件步骤编号使用「主步骤 + 续」结构（第一至第六步为主步骤，第四步续/第五步续为附加步骤）。**第六步「为下一章创建摘要符号链接」被 dp-chapter-draft 阶段 A 步骤 5 硬引用**。修改编号前必须同步更新所有跨文件引用。
+
 ## 定义
 
 摘要 = **全文的高度缩写**。去掉修饰，只保留事件骨架和关键细节（关键物品、关键事件、关键态度转变）。不含对话。一段纯文本，150 字以内，无任何格式。
@@ -31,9 +33,23 @@ description: Use when generating a plain-text chapter summary (≤150 Chinese ch
 
 ### 唯一输入
 
-**章节正文**—— `docs/dreampowers/release/chapter-NNN.md`（已完成的章节）。
+**章节正文** —— 按以下顺序查找：
 
-不读取 spec.md、thread-*.md、前序摘要、大纲、或任何其他文件。唯一的输入就是章节正文本身。
+1. `docs/dreampowers/release/chapter-NNN.md`（正式终稿，优先）
+2. `docs/dreampowers/release/chapter-NNN-TBD.md`（外部审阅闭环 3 次未通过的待人工审阅稿，fallback）
+
+两者都不存在则中止执行，报告"章节尚未定稿，无法生成摘要"。
+
+**TBD 摘要标记**：从 `chapter-NNN-TBD.md` 生成的摘要必须在文件开头加一行 `[TBD] 本章未通过外部审阅，摘要可能不准`。后续章节的 spec.md §7 嵌入此摘要时会带上 TBD 前缀，草稿预审阶段 B 呈现给用户时须明示"前章未定稿"。
+
+**摘要生成阶段**（第一步到第五步）不读取 spec.md、thread-*.md、前序摘要、大纲、或任何其他文件。唯一的输入就是章节正文本身。
+
+**副作用步骤**（第五步续陈旧检测 + 第六步下一章符号链接）在摘要保存后执行，允许：
+- 遍历 `docs/dreampowers/chapters/` 目录寻找下游章节
+- 在下游章节的 `spec.md` 开头插入 STALE-DEP 标记
+- 在下一章文件夹创建 `summary-*.md` 符号链接
+
+这些副作用不影响摘要内容本身，权限已在 `dp-using-dreampowers` 的围栏例外中显式声明。
 
 ### 输出
 
@@ -76,6 +92,24 @@ description: Use when generating a plain-text chapter summary (≤150 Chinese ch
 ### 第五步：保存
 
 将纯文本保存到 `docs/dreampowers/timeline/summary-NNN.md`。文件内容就是那一段话，不加任何标题行、元数据或装饰。
+
+### 第五步续：检测下游 spec 陈旧
+
+**触发条件**：保存前 `docs/dreampowers/timeline/summary-NNN.md` 已存在（即本次是覆盖式重生成，而非首次生成）。
+
+若触发：
+
+1. 遍历 `docs/dreampowers/chapters/chapter-MMM/` 目录，找出所有 MMM > NNN 的章节文件夹
+2. 对每个存在 `spec.md` 且第六节或第七节非空的下游章节，在 spec.md 文件开头**插入陈旧标记**（`<NNN>` 为被覆盖摘要的三位数章节号，`<YYYY-MM-DD>` 为覆盖日期）：
+
+   ```
+   <!-- STALE-DEP:summary-<NNN> 已于 <YYYY-MM-DD> 重新生成，本 spec §6/§7 中嵌入的第 <NNN> 章内容可能过时。写作前必须重跑草稿预审阶段 A，刷新后手动删除本标记。 -->
+   ```
+
+3. 若同一个 spec.md 已经有相同 `<NNN>` 的 STALE-DEP 标记，仅更新日期，不重复插入
+4. 完成后向用户输出汇总：`已在以下章节的 spec.md 插入陈旧标记：chapter-MMM, chapter-MMM+1, ...`
+
+**首次生成**（timeline/summary-NNN.md 之前不存在）不触发本步。
 
 ### 第六步：为下一章创建摘要符号链接
 

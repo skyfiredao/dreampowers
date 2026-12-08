@@ -38,7 +38,7 @@ description: Use when testing chapters from a cold-reader perspective, measuring
 | `docs/dreampowers/chapters/chapter-NNN/draft.md` | 章节文件夹 | 本章草稿（唯一的审阅对象） |
 | `docs/dreampowers/chapters/chapter-NNN/summary-*.md` | 章节文件夹内的符号链接 | 前序章节摘要，用于构建冷读者的累积认知 |
 
-**禁止读取当前章节文件夹之外的任何文件。**
+**本技能只允许读取以上两类文件。** 章节文件夹内的其他任何文件（含 `spec.md`、`tuning.md`、`adult.md`、`iron-rules.md`、`style.md`、`thread-*.md`、概念/角色符号链接）一律禁止读取。当前章节文件夹之外的任何路径同样禁止读取。
 
 ## 冷读原则
 
@@ -51,6 +51,9 @@ description: Use when testing chapters from a cold-reader perspective, measuring
 - **不参考角色设定完整版**。只知道已通过行动和对话展现的角色信息
 - **不参考揭示时间表**。不知道作者计划在第几章揭示什么
 - **不参考伏笔场记**（`docs/dreampowers/tracking/thread-*.md`）。不知道哪些是伏笔，哪些是闲笔
+- **不参考章节 spec**（`spec.md`）。spec 是作者端的写作蓝图，含大纲提取、揭示计划、风格指令、调优指令，读了就脱离冷读者视角
+- **不参考作者调优指令**（`tuning.md`）
+- **不参考铁律和风格档案**（`iron-rules.md`、`style.md`）
 
 仅凭已写章节的累积信息，逐段判断。
 
@@ -224,7 +227,6 @@ description: Use when testing chapters from a cold-reader perspective, measuring
 
 1. **外部审阅闭环（必选）**：章节通过 `dp-chapter-draft` 的三阶段审查后，自动进入外部审阅闭环。本技能在闭环中**先于** `dp-review-consistency` 执行，获取读者视角的问题标记。闭环最多循环 3 次（详见 `dp-chapter-draft` 的外部审阅闭环章节）
 2. **用户明确要求**：用户说"从读者角度看看这章"、"这章读起来怎么样"、"帮我做读者体验测试"
-3. **连续写作中的定期执行**：连写N章 / 全自动模式中，每 5 章强制执行一次，防止作者视角过深
 
 ## 特殊场景处理
 
@@ -237,19 +239,7 @@ description: Use when testing chapters from a cold-reader perspective, measuring
 
 翻页欲评分 ≤3，首章不合格。不是建议修改，是必须修改。
 
-### 高潮章节
-
-节奏感受权重加倍。高潮章节如果节奏拉胯，读者体验直接崩塌。特殊检查项：
-- 是否存在"想跳过"的段落？高潮章节中任何让人想跳过的内容都是严重问题
-- 情感高峰是否真的让人感到冲击？还是平淡地滑过去了？
-- 节奏是否有层次？纯粹的高速推进也会让人疲劳
-
-### 过渡章节
-
-认知负荷容忍度降低。过渡章节是读者耐心最薄弱的时候。特殊检查项：
-- 不要在过渡章节塞入大量新设定，读者此时期待喘息
-- 认知负荷评分 ≥4（高负荷）时，过渡章节直接不合格
-- 翻页欲下限 3 分，低于此值说明过渡章节变成了填充章节
+**注意**：本技能只识别"连载首章"（章节号 = 001，可从文件名判断）。"高潮章节"、"过渡章节"等类型需要作者端上下文，本技能没有识别能力，不做特殊权重调整。若这类章节确实需要差异化评审，由 `dp-chapter-draft` 在调用本技能前在 spec.md 中记录章节类型，本技能不主动读取。
 
 ## 注意事项
 
@@ -271,5 +261,4 @@ description: Use when testing chapters from a cold-reader perspective, measuring
 - ❌ **引用大纲或世界观设定为文本辩护** — 冷读者看不到那些信息，引用即脱离视角
 - ❌ **给出具体改写方案** — 本技能只诊断，不改写。修改交给用户或 dp-review-consistency
 - ❌ **所有维度都给 4-5 分** — 评分通胀让诊断失去意义。3 分是"还行但没什么印象"
-- ❌ **跳过特殊场景权重调整** — 首章、高潮章、过渡章各有权重规则，不可一视同仁
 - ❌ **只看单章不看累积** — 认知负荷和翻页欲需要对照前序章节的累积状态

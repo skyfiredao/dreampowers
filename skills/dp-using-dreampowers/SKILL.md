@@ -226,12 +226,37 @@ docs/dreampowers/                      ← 独立 Git 仓库（git init）
 │       ├── iron-rules.md → tracking/iron-rules.md
 │       ├── style.md → tracking/style.md
 │       ├── outline-*.md → outlines/outline-*.md  （大纲符号链接）
-│       └── summary-*.md → timeline/summary-*.md  （前1-3章摘要）
+│       ├── adult.md → tracking/adult.md  （仅成人章节，有链接 = 本章含成人场景）
+│       └── summary-*.md → timeline/summary-*.md  （全部前序章节摘要）
 └── release/
-    └── chapter-NNN.md                 ← 最终版本（dp-tool-version 管理）
+    ├── chapter-NNN.md                 ← 最终版本（dp-tool-version 管理）
+    ├── chapter-NNN-TBD.md             ← 外部审阅未通过的待人工审阅稿（dp-chapter-draft）
+    └── final_report.md                ← 全书终检报告（dp-review-final-report）
 ```
 
 章节文件夹（`docs/dreampowers/chapters/chapter-NNN/`）是**完全自包含**的写作单元。草稿预审阶段读取文件夹全部材料并写入 spec.md 第六、七节（门控评估结果 + 写作蓝图），用户确认后，写作阶段**只读 spec.md**，不再访问文件夹中的其他文件。一致性检查（`dp-review-consistency`）读 `draft.md` + `spec.md` + 前序已发布章节；读者审阅（`dp-review-reader`）只读 `draft.md`，不读 spec.md。
+
+## 章节文件夹围栏（规范定义）
+
+**核心不变量**：章节写作流程中，允许读取的范围严格限定于**当前章节文件夹**内的所有文件（含符号链接指向的目标内容）。禁止读取当前章节文件夹之外的任何路径。
+
+**Stage A vs Stage C 内部差异**：dp-chapter-draft 的草稿预审阶段 A 可以读章节文件夹内的**所有**文件（含符号链接目标）；写作阶段 C 更严格，只读 spec.md 和当前章节文件夹内的 `summary-*.md` 符号链接。围栏是最大边界，Stage C 在围栏内施加额外约束。
+
+**读取语义**（消除歧义）：
+- 通过章节文件夹内的符号链接读取目标文件 = 允许（视为读章节文件夹内文件）
+- 通过绝对路径或相对路径直接访问章节文件夹之外 = 禁止（即使该文件在其他位置通过其他途径被引用）
+
+**围栏例外**：以下技能明确豁免围栏，均在文档中显式声明豁免范围：
+- `dp-review-consistency`：跨章节一致性审计，需读取全局 `release/`、`timeline/`、`tracking/`；写入 `tracking/deferred-threads.md`
+- `dp-review-final-report`：全书终检，需读取所有已发布章节和 `tracking/deferred-threads.md`；写入 `release/final_report.md`
+- `dp-chapter-summary`：允许读取当前章节的 `release/chapter-NNN.md` 或 `release/chapter-NNN-TBD.md`；允许遍历 `chapters/` 目录并写入下游 `chapter-MMM/spec.md` 开头的 STALE-DEP 标记（第五步续）；允许在下一章文件夹创建 `summary-*.md` 符号链接（第六步）
+- `dp-chapter-direct`（宏观/审计模式）：读写 `docs/dreampowers/tracking/tension-tracker.md`；宏观模式还读 `outlines/*` 和 `tracking/thread-*`；审计模式还读 `release/chapter-*.md`
+- `dp-character-style`（定义/审计模式）：读写 `docs/dreampowers/set/character/*.md`（写入角色风格档案与演变记录）；审计模式还读 `release/chapter-*.md`
+- 设定阶段技能（`dp-tool-research`、`dp-set-style`、`dp-set-concept`、`dp-set-outline`）：非写作流程，不受围栏约束
+
+**豁免不传递**：豁免技能派遣子代理时，子代理不自动继承豁免，必须由派遣方在子代理指令中显式重新声明允许的读取范围。
+
+其他所有 dp-* 技能，无论直接调用还是被其他技能调用，一律遵守围栏。
 
 ## 路径约定
 
@@ -248,21 +273,22 @@ docs/dreampowers/                      ← 独立 Git 仓库（git init）
 | `docs/dreampowers/tracking/iron-rules.md` | 固定 | dp-set-outline | 六条铁律精简版 |
 | `docs/dreampowers/tracking/adult.md` | 固定 | dp-set-outline | 成人场景偏好（选装） |
 | `docs/dreampowers/tracking/thread-NNN-<name>.md` | NNN 三位数 + 描述性名称 | dp-set-outline / dp-chapter-draft | 伏笔线索文件 |
-| `docs/dreampowers/tracking/deferred-threads.md` | 固定 | dp-review-consistency | 续作保留悬念清单 |
+| `docs/dreampowers/tracking/deferred-threads.md` | 固定 | dp-review-consistency | 续作保留悬念清单（一致性审查发现 deferred 伏笔时维护，dp-review-final-report 核对） |
+| `docs/dreampowers/tracking/tension-tracker.md` | 固定 | dp-chapter-direct（宏观/审计模式） | 全篇张力追踪表 |
 | `docs/dreampowers/timeline/timeline.md` | 固定 | dp-set-concept | 故事级时间线 |
 | `docs/dreampowers/timeline/summary-NNN.md` | NNN 三位数章节号 | dp-chapter-summary | 章节摘要（纯文本 ≤150 字 + 角色章末状态快照） |
 | `docs/dreampowers/set/world/*.md` | 自由命名 | dp-set-concept | 世界逻辑与背景 |
 | `docs/dreampowers/set/concept/<name>.md` | 一概念一文件 | dp-set-concept | 概念源文件 |
-| `docs/dreampowers/set/character/<name>.md` 或 `docs/dreampowers/set/character/<name>/` | 一角色一文件或一目录 | dp-set-concept | 角色源文件 |
+| `docs/dreampowers/set/character/<name>.md` 或 `docs/dreampowers/set/character/<name>/` | 一角色一文件或一目录 | dp-set-concept（源文件） + dp-character-style（追加角色风格档案与演变记录） | 角色源文件（含角色风格档案） |
 | `docs/dreampowers/outlines/outline-*.md` | outline-YYYY-MM-DD.md | dp-set-outline | 大纲文件 |
-| `docs/dreampowers/outlines/review-*.md` | review-consistency-*.md | dp-review-consistency | 全书审查报告 |
-| `docs/dreampowers/chapters/chapter-NNN/spec.md` | 固定 | dp-set-outline（框架）+ dp-chapter-draft（蓝图） | 章节 spec（七节：概念预算/门控标准/概念依赖/读者评估/改进要求/门控评估结果/写作蓝图） |
+| `docs/dreampowers/chapters/chapter-NNN/spec.md` | 固定 | dp-set-outline（框架）+ dp-chapter-draft（蓝图）+ dp-chapter-summary（STALE-DEP 标记） | 章节 spec（七节：概念预算/门控标准/概念依赖/读者评估/改进要求/门控评估结果/写作蓝图） |
 | `docs/dreampowers/chapters/chapter-NNN/draft.md` | 固定 | dp-chapter-draft | 章节草稿 |
 | `docs/dreampowers/chapters/chapter-NNN/review.md` | 固定 | dp-review-consistency | 章节审查报告 |
 | `docs/dreampowers/chapters/chapter-NNN/tuning.md` | 固定 | dp-tool-research | 作者调优指令（可选） |
 | `docs/dreampowers/chapters/chapter-NNN/adult.md` | 固定（链接或独立） | dp-set-outline | 成人场景偏好（可选） |
 | `docs/dreampowers/release/chapter-NNN.md` | NNN 三位数章节号 | dp-chapter-draft | 终稿 |
 | `docs/dreampowers/release/chapter-NNN-TBD.md` | 同上 + TBD 后缀 | dp-chapter-draft | 待人工审阅终稿 |
+| `docs/dreampowers/release/final_report.md` | 固定 | dp-review-final-report | 全书终检报告 |
 | `docs/dreampowers/input/*` | 任意 | 用户 | 导入原始数据（临时区） |
 
 ## 用户指令

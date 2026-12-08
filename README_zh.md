@@ -43,7 +43,7 @@ Dreampowers 为 AI 辅助中文小说写作提供了一套有纪律的、技能�
 | 技能 | 用途 |
 |---|---|
 | `dp-chapter-draft` | 章节写作，含草稿预审、三阶段审查、4 种连续写作模式、时间线执行指引、手写章节接入、时代准确性写作（时代物品与视角校验）、大纲框架纪律 |
-| `dp-chapter-summary` | 章节摘要生成（纯文本≤150字 + 角色章末状态快照，唯一输入为 `docs/dreampowers/release/chapter-NNN.md`），用于跨章连续性 |
+| `dp-chapter-summary` | 章节摘要生成（纯文本≤150字 + 角色章末状态快照，输入优先 `docs/dreampowers/release/chapter-NNN.md`，未定稿时 fallback 到 `chapter-NNN-TBD.md` 并加 `[TBD]` 前缀），用于跨章连续性。覆盖已有摘要时自动向下游 spec.md 插入 STALE-DEP 陈旧标记 |
 | `dp-chapter-direct` | 场景类型导演（动作/情感/对话子模式）+ 叙事节奏控制、张弛法则、镜头语言描写方法论 |
 | `dp-chapter-adult` | **选装**：成人场景写作，含感官完整性与叙事真实框架、两级制（软性/硬核）、用户自定义 `adult.md` 偏好 |
 

@@ -25,6 +25,20 @@ description: Use when establishing character speech patterns, writing dialogue, 
 
 如果你的角色换个名字贴上去也毫无违和感，说明角色风格没有建立起来。
 
+## 输入与围栏
+
+本技能根据调用上下文有三种模式，读取范围不同：
+
+| 调用模式 | 触发时机 | 允许读取 | 允许写入 |
+|---------|---------|---------|---------|
+| **定义模式** | 由 `dp-set-concept` 触发，为角色建立风格档案 | `docs/dreampowers/set/character/*.md` 全部角色文件 | `docs/dreampowers/set/character/*.md`（角色风格档案嵌入原文件） |
+| **写作模式** | 由 `dp-chapter-draft` 阶段 C 触发，指导对白写作 | 当前章节文件夹内的 `spec.md`（§7 角色要点、风格指令） | 无写入 |
+| **审计模式** | 用户显式要求（"角色风格一致性审查"、"提取所有对话"） | `docs/dreampowers/release/chapter-*.md` 全部 + `docs/dreampowers/set/character/*.md` 全部 | `docs/dreampowers/set/character/*.md`（更新演变记录） |
+
+**写作模式的关键约束**：角色风格信息必须已由 `dp-chapter-draft` 阶段 A 从 character 文件定向提取并写入 `spec.md` §7。写作模式下**禁止直接读取** `docs/dreampowers/set/character/`，避免绕开 spec.md 引入未授权的角色信息。
+
+**默认模式判定**：若无显式说明调用上下文，按调用方推断——由 `dp-chapter-draft` 调用视为写作模式；由 `dp-set-concept` 调用视为定义模式；用户直接说"审查/提取"视为审计模式。
+
 ## 前置条件
 
 必须已完成 `dp-set-concept`，且角色卡中包含基础信息（身份、背景、性格、动机）。角色风格档案是角色卡的延伸，不是替代品。

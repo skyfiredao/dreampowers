@@ -562,7 +562,7 @@ Claremont 系数 = status=active 的伏笔数 - status=resolved 的伏笔数
 | 四、读者评估要求 | dp-set-outline | 大纲阶段 | 翻页欲望、认知负载、共情验证的目标值 |
 | 五、改进要求 | dp-set-outline | 首章留空，后续章节由审查写入 | 前序审查的改进反馈 |
 | 六、门控评估结果 | dp-chapter-draft | 草稿预审 | 门控标准逐项检查结果 + 五问闸门结果 + 评估结论 |
-| 七、本章写作蓝图 | dp-chapter-draft | 草稿预审 | 大纲要点、揭示计划、概念/角色要点（定向提取）、前情衔接（含前序摘要全文）、伏笔指令、风格指令、调优指令、成人场景指令、优先级、铁律提醒 |
+| 七、本章写作蓝图 | dp-chapter-draft | 草稿预审 | 大纲要点、揭示计划、概念/角色要点（含角色风格档案摘要）、前情衔接（含前序摘要全文与 `[TBD]` 前缀）、伏笔指令、风格指令、调优指令、成人场景指令、张力定位、优先级、铁律提醒、语域转换提醒、时间线执行要求（非顺叙时） |
 
 第一～五节统称 **spec 框架**。第六、七节统称 **草稿预审产物**。
 
@@ -771,6 +771,10 @@ docs/dreampowers/chapters/chapter-NNN/
    - 所有符号链接指向实际存在的源文件（无断链）
    - 无指向 `abandoned` 伏笔的残留链接
 
+5. **前序章节摘要符号链接清理**：
+   - 若修订导致某章被删除或重编号，遍历所有后续章节文件夹（含已写和未写），移除指向已删除/已重命名 `docs/dreampowers/timeline/summary-*.md` 的符号链接，避免悬空
+   - 重命名场景下，同步创建指向新文件名的符号链接
+
 已写章节的工作区不在此步修改——它们在第六步"回写"时通过完整的 `dp-chapter-draft` 流程重建。
 
 #### 第六步：回写已完成章节（如需要）
@@ -797,8 +801,7 @@ docs/dreampowers/
 │   ├── timeline.md                  # 故事级时间线（dp-set-concept 产出，本技能读取）
 │   └── summary-NNN.md              # 章节摘要（dp-chapter-summary 产出）
 ├── outlines/
-│   ├── outline-*.md                 # 大纲文件（含揭示时间表 + 主题追踪）
-│   └── review-*.md                  # 阶段性全书审查
+│   └── outline-*.md                 # 大纲文件（含揭示时间表 + 主题追踪）
 └── chapters/
     └── chapter-NNN/                 # 章节文件夹（详细目录见“章节文件夹目录结构”）
 ```
@@ -866,7 +869,6 @@ docs/dreampowers/
 | 下游 | `dp-chapter-draft` | 大纲确认后进入章节写作，执行五问闸门 |
 | 下游 | `dp-chapter-summary` | 章节完成后生成摘要，并为下一章文件夹创建摘要符号链接 |
 | 协作 | `dp-review-consistency` | 检查已写章节是否违反揭示计划与铁律 |
-| 协作 | `dp-review-reader` | 按 spec.md 中的读者评估要求执行审查 |
 | 协作 | `dp-character-style` | 角色风格应反映其对主题的立场 |
 | 协作 | `dp-chapter-direct` | 大纲阶段通过 `skill("dp-chapter-direct")` 调用，规划全篇张力走势；大纲中的张力弧线标注作为场景导演和节奏控制的输入 |
 | 协作 | `dp-tool-version` | 大纲修订时冻结进度 |
