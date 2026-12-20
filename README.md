@@ -150,6 +150,8 @@ Quantified pattern matching across 6 layers to eliminate AI writing habits:
 
 ## Installation
 
+To try the "premise → outline → chapter draft" flow in a browser before setting up OpenCode, `oh-my-openagent`, and symlinks locally, [run DreamPowers online first](https://socialistic.ai/en/skill/dreampowers-1b2369?utm_source=github&utm_medium=readme&utm_campaign=20261213-chinese-novel-gen-skill-authors&utm_content=hyperlink) (supports a story premise or uploading existing worldbuilding, character cards, or chapters). For full local serial workflows and Git-based isolation, install below:
+
 ```bash
 # Clone or copy the skill_dreampowers directory
 cd skill_dreampowers
