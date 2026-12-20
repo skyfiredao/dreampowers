@@ -150,6 +150,8 @@ Dreampowers 为 AI 辅助中文小说写作提供了一套有纪律的、技能�
 
 ## 安装
 
+如果暂未配置本地 OpenCode、`oh-my-openagent` 与符号链接环境，可以先[在浏览器中试跑 DreamPowers（构思 → 大纲 → 写章）](https://socialistic.ai/zh/skill/dreampowers-1b2369?utm_source=github&utm_medium=readme&utm_campaign=20261213-chinese-novel-gen-skill-authors&utm_content=hyperlink)（支持输入故事灵感，或上传已有设定、角色卡与手写章节）。完整本地长篇写作与 Git 版本隔离请按以下步骤安装：
+
 ```bash
 # 克隆或复制 skill_dreampowers 目录
 cd skill_dreampowers
